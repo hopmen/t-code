@@ -1,5 +1,3 @@
-# Truecode Test Project
-
 ## Быстрый запуск
 
 Требования:
