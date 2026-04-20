@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: truecode
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d truecode"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    tmpfs:
+      - /var/lib/postgresql/data
+
+  backend-seed:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: truecode
+      DB_SYNCHRONIZE: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: npm run db:seed
+    restart: "no"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      PORT: 3000
+      CORS_ORIGIN: http://localhost:${FRONTEND_PORT}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: truecode
+      DB_SYNCHRONIZE: "true"
+    depends_on:
+      backend-seed:
+        condition: service_completed_successfully
+    command: >
+      sh -lc "
+      mkdir -p /app/uploads/avatar /app/uploads/postfile &&
+      cp -f /app/bootstrap-uploads/postfile/* /app/uploads/postfile/ 2>/dev/null || true &&
+      cp -f /app/bootstrap-uploads/avatar/* /app/uploads/avatar/ 2>/dev/null || true &&
+      cp -f /app/seed-assets/* /app/uploads/postfile/ 2>/dev/null || true &&
+      if [ -f /app/seed-assets/ivan-profile.jpg ]; then
+        cp -f /app/seed-assets/ivan-profile.jpg /app/uploads/avatar/ivan-profile.jpg;
+      fi &&
+      npm run start:dev
+      "
+    ports:
+      - "${BACKEND_PORT}:3000"
+    tmpfs:
+      - /app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      VITE_PROXY_TARGET: http://backend:3000
+      VITE_API_URL: http://localhost:${BACKEND_PORT}
+      VITE_ASSET_BASE_URL: http://localhost:${BACKEND_PORT}
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "${FRONTEND_PORT}:5173"
