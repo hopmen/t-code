@@ -1,21 +1,42 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Button, Card, Input, Layout, Select, Space, Spin, Typography } from "antd";
+import {
+  Button,
+  Card,
+  Input,
+  Layout,
+  Select,
+  Space,
+  Spin,
+  Typography,
+} from "antd";
 import { AuthOverlay } from "./components/AuthOverlay";
 import { CreatePostModal } from "./components/CreatePostCard";
 import { PostFeed } from "./components/PostFeed";
 import { ProfileCard } from "./components/ProfileCard";
 import { refreshTokens } from "./shared/authApi";
-import { clearTokens, getAccessToken, getRefreshToken, getUserFromAccessToken, saveTokens } from "./shared/authStorage";
+import {
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  getUserFromAccessToken,
+  saveTokens,
+} from "./shared/authStorage";
 import type { PostsSortOrder } from "./shared/postsApi";
 import "./App.css";
 
 function App() {
   const queryClient = useQueryClient();
   const initialUser = getUserFromAccessToken(getAccessToken());
-  const [userProfileId, setUserProfileId] = useState<number | null>(initialUser?.sub ?? null);
-  const [isAuthorized, setIsAuthorized] = useState(() => Boolean(getAccessToken()));
-  const [isAuthChecking, setIsAuthChecking] = useState(() => !getAccessToken() && Boolean(getRefreshToken()));
+  const [userProfileId, setUserProfileId] = useState<number | null>(
+    initialUser?.sub ?? null,
+  );
+  const [isAuthorized, setIsAuthorized] = useState(() =>
+    Boolean(getAccessToken()),
+  );
+  const [isAuthChecking, setIsAuthChecking] = useState(
+    () => !getAccessToken() && Boolean(getRefreshToken()),
+  );
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [searchText, setSearchText] = useState("");
@@ -110,31 +131,45 @@ function App() {
                       className="posts-sort"
                     />
 
-                    <Button type="primary" onClick={() => setIsCreateModalOpen(true)}>
+                    <Button
+                      type="primary"
+                      onClick={() => setIsCreateModalOpen(true)}
+                    >
                       Создать пост
                     </Button>
                   </div>
                 </Card>
 
-                <PostFeed profileId={userProfileId} searchText={searchText} sortByDate={sortByDate} />
+                <PostFeed
+                  profileId={userProfileId}
+                  searchText={searchText}
+                  sortByDate={sortByDate}
+                />
               </Space>
             </main>
           </div>
         </Layout.Content>
       </Layout>
 
-      <CreatePostModal open={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} />
+      <CreatePostModal
+        open={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+      />
 
       {isAuthChecking ? (
         <div className="auth-overlay">
           <div className="auth-checking">
             <Spin size="large" />
-            <Typography.Text type="secondary">Проверяем авторизацию...</Typography.Text>
+            <Typography.Text type="secondary">
+              Проверяем авторизацию...
+            </Typography.Text>
           </div>
         </div>
       ) : null}
 
-      {!isAuthorized && !isAuthChecking ? <AuthOverlay onAuthorized={handleAuthorized} /> : null}
+      {!isAuthorized && !isAuthChecking ? (
+        <AuthOverlay onAuthorized={handleAuthorized} />
+      ) : null}
     </>
   );
 }

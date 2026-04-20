@@ -53,7 +53,12 @@ export function AuthOverlay({ onAuthorized }: AuthOverlayProps) {
                 validateStatus={fieldState.error ? "error" : ""}
                 help={fieldState.error?.message}
               >
-                <Input {...field} type="email" placeholder="name@example.com" size="large" />
+                <Input
+                  {...field}
+                  type="email"
+                  placeholder="name@example.com"
+                  size="large"
+                />
               </Form.Item>
             )}
           />
@@ -71,7 +76,13 @@ export function AuthOverlay({ onAuthorized }: AuthOverlayProps) {
             />
           ) : null}
 
-          <Button type="primary" htmlType="submit" block size="large" loading={loginMutation.isPending}>
+          <Button
+            type="primary"
+            htmlType="submit"
+            block
+            size="large"
+            loading={loginMutation.isPending}
+          >
             Войти
           </Button>
         </Form>

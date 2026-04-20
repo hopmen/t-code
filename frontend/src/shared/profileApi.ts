@@ -82,7 +82,9 @@ export function resolveAssetUrl(path: string | null): string | null {
 
   const normalized = path.startsWith("/") ? path : `/${path}`;
   if (ASSET_BASE_URL) {
-    const trimmedBase = ASSET_BASE_URL.endsWith("/") ? ASSET_BASE_URL.slice(0, -1) : ASSET_BASE_URL;
+    const trimmedBase = ASSET_BASE_URL.endsWith("/")
+      ? ASSET_BASE_URL.slice(0, -1)
+      : ASSET_BASE_URL;
     return `${trimmedBase}${normalized}`;
   }
 
@@ -114,7 +116,10 @@ export async function getProfile(profileId: number): Promise<Profile> {
   return body as Profile;
 }
 
-export async function updateProfile(profileId: number, payload: UpdateProfilePayload): Promise<Profile> {
+export async function updateProfile(
+  profileId: number,
+  payload: UpdateProfilePayload,
+): Promise<Profile> {
   const response = await fetch(`${API_BASE_URL}/profile/${profileId}`, {
     method: "PATCH",
     headers: {
@@ -128,7 +133,10 @@ export async function updateProfile(profileId: number, payload: UpdateProfilePay
 
   if (!response.ok) {
     throw new Error(
-      getErrorMessage(body && typeof body === "object" ? (body as ErrorBody) : null, "Не удалось обновить профиль"),
+      getErrorMessage(
+        body && typeof body === "object" ? (body as ErrorBody) : null,
+        "Не удалось обновить профиль",
+      ),
     );
   }
 
@@ -139,7 +147,10 @@ export async function updateProfile(profileId: number, payload: UpdateProfilePay
   return body as Profile;
 }
 
-export async function uploadProfileAvatar(profileId: number, file: File): Promise<Profile> {
+export async function uploadProfileAvatar(
+  profileId: number,
+  file: File,
+): Promise<Profile> {
   const formData = new FormData();
   formData.append("avatar", file);
 

@@ -119,7 +119,9 @@ function mapPost(post: BackendPost): FeedPost {
     text: post.text,
     createdAt: post.publishedAt,
     authorName: post.profile?.fullName ?? "Пользователь",
-    authorAvatar: post.profile?.avatarUrl ? resolveAssetUrl(post.profile.avatarUrl) : null,
+    authorAvatar: post.profile?.avatarUrl
+      ? resolveAssetUrl(post.profile.avatarUrl)
+      : null,
     images: (post.postFiles ?? [])
       .map((file) => ({
         id: file.id,
@@ -152,7 +154,9 @@ export async function getPosts(query: GetPostsQuery): Promise<FeedPostsPage> {
   if (!response.ok) {
     throw new Error(
       getErrorMessage(
-        responseBody && typeof responseBody === "object" ? (responseBody as ApiErrorBody) : null,
+        responseBody && typeof responseBody === "object"
+          ? (responseBody as ApiErrorBody)
+          : null,
         "Не удалось загрузить посты",
       ),
     );
@@ -183,14 +187,18 @@ export async function deletePost(postId: number): Promise<void> {
   if (!response.ok) {
     throw new Error(
       getErrorMessage(
-        responseBody && typeof responseBody === "object" ? (responseBody as ApiErrorBody) : null,
+        responseBody && typeof responseBody === "object"
+          ? (responseBody as ApiErrorBody)
+          : null,
         "Не удалось удалить пост",
       ),
     );
   }
 }
 
-export async function createPost(payload: CreatePostPayload): Promise<FeedPost> {
+export async function createPost(
+  payload: CreatePostPayload,
+): Promise<FeedPost> {
   const formData = new FormData();
   formData.append("text", payload.text);
   formData.append("publishedAt", new Date().toISOString());
@@ -212,7 +220,9 @@ export async function createPost(payload: CreatePostPayload): Promise<FeedPost> 
   if (!response.ok) {
     throw new Error(
       getErrorMessage(
-        responseBody && typeof responseBody === "object" ? (responseBody as ApiErrorBody) : null,
+        responseBody && typeof responseBody === "object"
+          ? (responseBody as ApiErrorBody)
+          : null,
         "Не удалось создать пост",
       ),
     );
@@ -225,7 +235,10 @@ export async function createPost(payload: CreatePostPayload): Promise<FeedPost> 
   return mapPost(responseBody as BackendPost);
 }
 
-export async function updatePost(postId: number, payload: UpdatePostPayload): Promise<FeedPost> {
+export async function updatePost(
+  postId: number,
+  payload: UpdatePostPayload,
+): Promise<FeedPost> {
   const response = await fetch(`${API_BASE_URL}/posts/${postId}`, {
     method: "PATCH",
     headers: {
@@ -240,7 +253,9 @@ export async function updatePost(postId: number, payload: UpdatePostPayload): Pr
   if (!response.ok) {
     throw new Error(
       getErrorMessage(
-        responseBody && typeof responseBody === "object" ? (responseBody as ApiErrorBody) : null,
+        responseBody && typeof responseBody === "object"
+          ? (responseBody as ApiErrorBody)
+          : null,
         "Не удалось обновить пост",
       ),
     );
@@ -253,7 +268,10 @@ export async function updatePost(postId: number, payload: UpdatePostPayload): Pr
   return mapPost(responseBody as BackendPost);
 }
 
-export async function addPostFiles(postId: number, files: File[]): Promise<FeedPost> {
+export async function addPostFiles(
+  postId: number,
+  files: File[],
+): Promise<FeedPost> {
   const formData = new FormData();
   for (const file of files) {
     formData.append("files", file);
@@ -272,7 +290,9 @@ export async function addPostFiles(postId: number, files: File[]): Promise<FeedP
   if (!response.ok) {
     throw new Error(
       getErrorMessage(
-        responseBody && typeof responseBody === "object" ? (responseBody as ApiErrorBody) : null,
+        responseBody && typeof responseBody === "object"
+          ? (responseBody as ApiErrorBody)
+          : null,
         "Не удалось добавить изображения к посту",
       ),
     );
@@ -285,20 +305,28 @@ export async function addPostFiles(postId: number, files: File[]): Promise<FeedP
   return mapPost(responseBody as BackendPost);
 }
 
-export async function deletePostFile(postId: number, fileId: number): Promise<FeedPost> {
-  const response = await fetch(`${API_BASE_URL}/posts/${postId}/files/${fileId}`, {
-    method: "DELETE",
-    headers: {
-      ...getAuthHeader(),
+export async function deletePostFile(
+  postId: number,
+  fileId: number,
+): Promise<FeedPost> {
+  const response = await fetch(
+    `${API_BASE_URL}/posts/${postId}/files/${fileId}`,
+    {
+      method: "DELETE",
+      headers: {
+        ...getAuthHeader(),
+      },
     },
-  });
+  );
 
   const responseBody = await parseJsonSafe(response);
 
   if (!response.ok) {
     throw new Error(
       getErrorMessage(
-        responseBody && typeof responseBody === "object" ? (responseBody as ApiErrorBody) : null,
+        responseBody && typeof responseBody === "object"
+          ? (responseBody as ApiErrorBody)
+          : null,
         "Не удалось удалить изображение поста",
       ),
     );

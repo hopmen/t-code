@@ -61,14 +61,17 @@ export function ProfileCard({ profileId, onLogout }: ProfileCardProps) {
   });
 
   const updateProfileMutation = useMutation({
-    mutationFn: (values: UpdateProfilePayload) => updateProfile(profileId as number, values),
+    mutationFn: (values: UpdateProfilePayload) =>
+      updateProfile(profileId as number, values),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["profile", profileId] });
       setIsEditModalOpen(false);
       message.success("Профиль обновлён");
     },
     onError: (error) => {
-      message.error(error instanceof Error ? error.message : "Не удалось обновить профиль");
+      message.error(
+        error instanceof Error ? error.message : "Не удалось обновить профиль",
+      );
     },
   });
 
@@ -79,7 +82,9 @@ export function ProfileCard({ profileId, onLogout }: ProfileCardProps) {
       message.success("Аватар обновлён");
     },
     onError: (error) => {
-      message.error(error instanceof Error ? error.message : "Не удалось обновить аватар");
+      message.error(
+        error instanceof Error ? error.message : "Не удалось обновить аватар",
+      );
     },
   });
 
@@ -102,7 +107,10 @@ export function ProfileCard({ profileId, onLogout }: ProfileCardProps) {
       return "https://i.pravatar.cc/240?img=13";
     }
 
-    return resolveAssetUrl(profileQuery.data.avatarUrl) ?? "https://i.pravatar.cc/240?img=13";
+    return (
+      resolveAssetUrl(profileQuery.data.avatarUrl) ??
+      "https://i.pravatar.cc/240?img=13"
+    );
   }, [profileQuery.data?.avatarUrl]);
 
   const openFileDialog = () => {
@@ -154,7 +162,11 @@ export function ProfileCard({ profileId, onLogout }: ProfileCardProps) {
         <Alert
           type="error"
           showIcon
-          message={profileQuery.error instanceof Error ? profileQuery.error.message : "Ошибка загрузки профиля"}
+          message={
+            profileQuery.error instanceof Error
+              ? profileQuery.error.message
+              : "Ошибка загрузки профиля"
+          }
           action={
             <Button size="small" onClick={() => profileQuery.refetch()}>
               Повторить
@@ -194,12 +206,18 @@ export function ProfileCard({ profileId, onLogout }: ProfileCardProps) {
         </Title>
 
         <Descriptions column={1} size="small" className="profile-descriptions">
-          <Descriptions.Item label="Дата рождения">{formatBirthDate(profile.birthDate)}</Descriptions.Item>
-          <Descriptions.Item label="О себе">{profile.about || <Text type="secondary">Не указано</Text>}</Descriptions.Item>
+          <Descriptions.Item label="Дата рождения">
+            {formatBirthDate(profile.birthDate)}
+          </Descriptions.Item>
+          <Descriptions.Item label="О себе">
+            {profile.about || <Text type="secondary">Не указано</Text>}
+          </Descriptions.Item>
           <Descriptions.Item label="Email">
             <Link href={`mailto:${profile.email}`}>{profile.email}</Link>
           </Descriptions.Item>
-          <Descriptions.Item label="Телефон">{profile.phone || <Text type="secondary">Не указан</Text>}</Descriptions.Item>
+          <Descriptions.Item label="Телефон">
+            {profile.phone || <Text type="secondary">Не указан</Text>}
+          </Descriptions.Item>
         </Descriptions>
 
         <Space direction="vertical" size={8} style={{ width: "100%" }}>
@@ -255,7 +273,11 @@ export function ProfileCard({ profileId, onLogout }: ProfileCardProps) {
             <Input placeholder="ivan@example.com" />
           </Form.Item>
 
-          <Form.Item name="phone" label="Телефон" rules={[{ required: true, message: "Введите телефон" }]}>
+          <Form.Item
+            name="phone"
+            label="Телефон"
+            rules={[{ required: true, message: "Введите телефон" }]}
+          >
             <Input placeholder="+79990000001" />
           </Form.Item>
         </Form>

@@ -1,6 +1,15 @@
-import { DeleteOutlined, EditOutlined, InboxOutlined, MoreOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  EditOutlined,
+  InboxOutlined,
+  MoreOutlined,
+} from "@ant-design/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   Alert,
   Avatar,
@@ -70,12 +79,18 @@ export function PostFeed({ profileId, searchText, sortByDate }: PostFeedProps) {
       }),
     enabled: Boolean(profileId),
     getNextPageParam: (lastPage, allPages) => {
-      const loadedCount = allPages.reduce((total, page) => total + page.data.length, 0);
+      const loadedCount = allPages.reduce(
+        (total, page) => total + page.data.length,
+        0,
+      );
       return loadedCount < lastPage.total ? loadedCount : undefined;
     },
   });
 
-  const flatPosts = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
+  const flatPosts = useMemo(
+    () => data?.pages.flatMap((page) => page.data) ?? [],
+    [data],
+  );
 
   useEffect(() => {
     if (!loadMoreRef.current || !hasNextPage) {
@@ -107,7 +122,11 @@ export function PostFeed({ profileId, searchText, sortByDate }: PostFeedProps) {
       void queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
     onError: (mutationError) => {
-      message.error(mutationError instanceof Error ? mutationError.message : "Не удалось удалить пост");
+      message.error(
+        mutationError instanceof Error
+          ? mutationError.message
+          : "Не удалось удалить пост",
+      );
     },
   });
 
@@ -126,7 +145,9 @@ export function PostFeed({ profileId, searchText, sortByDate }: PostFeedProps) {
       await updatePost(postId, { text });
 
       if (deletedFileIds.length > 0) {
-        await Promise.all(deletedFileIds.map((fileId) => deletePostFile(postId, fileId)));
+        await Promise.all(
+          deletedFileIds.map((fileId) => deletePostFile(postId, fileId)),
+        );
       }
 
       if (addedFiles.length > 0) {
@@ -142,7 +163,11 @@ export function PostFeed({ profileId, searchText, sortByDate }: PostFeedProps) {
       void queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
     onError: (mutationError) => {
-      message.error(mutationError instanceof Error ? mutationError.message : "Не удалось обновить пост");
+      message.error(
+        mutationError instanceof Error
+          ? mutationError.message
+          : "Не удалось обновить пост",
+      );
     },
   });
 
@@ -159,7 +184,9 @@ export function PostFeed({ profileId, searchText, sortByDate }: PostFeedProps) {
     }
 
     const values = await editForm.validateFields();
-    const addedFiles = newFileList.flatMap((file) => (file.originFileObj ? [file.originFileObj as File] : []));
+    const addedFiles = newFileList.flatMap((file) =>
+      file.originFileObj ? [file.originFileObj as File] : [],
+    );
 
     editPostMutation.mutate({
       postId: editingPost.id,
@@ -169,8 +196,13 @@ export function PostFeed({ profileId, searchText, sortByDate }: PostFeedProps) {
     });
   };
 
-  const visibleEditingImages = (editingPost?.images ?? []).filter((image) => !removedFileIds.includes(image.id));
-  const remainingSlots = Math.max(0, MAX_POST_IMAGES - visibleEditingImages.length);
+  const visibleEditingImages = (editingPost?.images ?? []).filter(
+    (image) => !removedFileIds.includes(image.id),
+  );
+  const remainingSlots = Math.max(
+    0,
+    MAX_POST_IMAGES - visibleEditingImages.length,
+  );
 
   if (isLoading) {
     return <Skeleton active paragraph={{ rows: 5 }} />;
@@ -182,7 +214,9 @@ export function PostFeed({ profileId, searchText, sortByDate }: PostFeedProps) {
         <Alert
           type="error"
           showIcon
-          message={error instanceof Error ? error.message : "Ошибка загрузки постов"}
+          message={
+            error instanceof Error ? error.message : "Ошибка загрузки постов"
+          }
           action={
             <Button size="small" onClick={() => refetch()}>
               Повторить
@@ -216,8 +250,8 @@ export function PostFeed({ profileId, searchText, sortByDate }: PostFeedProps) {
                     <Typography.Text strong>{item.authorName}</Typography.Text>
                     <br />
                     <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    {new Date(item.createdAt).toLocaleDateString("ru-RU")}
-                  </Typography.Text>
+                      {new Date(item.createdAt).toLocaleDateString("ru-RU")}
+                    </Typography.Text>
                   </div>
                 </Space>
                 <Dropdown
@@ -249,16 +283,23 @@ export function PostFeed({ profileId, searchText, sortByDate }: PostFeedProps) {
                   <Button
                     type="text"
                     icon={<MoreOutlined />}
-                    loading={deletePostMutation.isPending && deletePostMutation.variables === item.id}
+                    loading={
+                      deletePostMutation.isPending &&
+                      deletePostMutation.variables === item.id
+                    }
                   />
                 </Dropdown>
               </div>
 
-              <Typography.Paragraph style={{ marginTop: 12, marginBottom: 12 }}>{item.text}</Typography.Paragraph>
+              <Typography.Paragraph style={{ marginTop: 12, marginBottom: 12 }}>
+                {item.text}
+              </Typography.Paragraph>
 
               {item.images.length > 0 ? (
                 <Image.PreviewGroup>
-                  <div className={`post-images-grid images-${Math.min(item.images.length, MAX_POST_IMAGES)}`}>
+                  <div
+                    className={`post-images-grid images-${Math.min(item.images.length, MAX_POST_IMAGES)}`}
+                  >
                     {item.images.slice(0, MAX_POST_IMAGES).map((image) => (
                       <div key={image.id} className="post-image-cell">
                         <Image
@@ -314,13 +355,21 @@ export function PostFeed({ profileId, searchText, sortByDate }: PostFeedProps) {
           ) : (
             visibleEditingImages.map((image) => (
               <div key={image.id} className="edit-image-item">
-                <Image src={image.url} alt="post" width="100%" height={120} style={{ objectFit: "cover" }} />
+                <Image
+                  src={image.url}
+                  alt="post"
+                  width="100%"
+                  height={120}
+                  style={{ objectFit: "cover" }}
+                />
                 <Button
                   danger
                   size="small"
                   className="edit-image-remove-btn"
                   onClick={() =>
-                    setRemovedFileIds((prev) => (prev.includes(image.id) ? prev : [...prev, image.id]))
+                    setRemovedFileIds((prev) =>
+                      prev.includes(image.id) ? prev : [...prev, image.id],
+                    )
                   }
                 >
                   Удалить
@@ -344,7 +393,9 @@ export function PostFeed({ profileId, searchText, sortByDate }: PostFeedProps) {
             setNewFileList(normalized);
           }}
           onRemove={(file) => {
-            setNewFileList((prev) => prev.filter((item) => item.uid !== file.uid));
+            setNewFileList((prev) =>
+              prev.filter((item) => item.uid !== file.uid),
+            );
             return true;
           }}
         >
@@ -352,7 +403,9 @@ export function PostFeed({ profileId, searchText, sortByDate }: PostFeedProps) {
             <InboxOutlined />
           </p>
           <p className="ant-upload-text">Добавить новые фото (Drag & Drop)</p>
-          <p className="ant-upload-hint">Свободно слотов: {remainingSlots} из {MAX_POST_IMAGES}</p>
+          <p className="ant-upload-hint">
+            Свободно слотов: {remainingSlots} из {MAX_POST_IMAGES}
+          </p>
         </Upload.Dragger>
       </Modal>
     </>

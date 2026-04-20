@@ -34,12 +34,16 @@ export function CreatePostModal({ open, onClose }: CreatePostModalProps) {
       void queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
     onError: (error) => {
-      message.error(error instanceof Error ? error.message : "Не удалось создать пост");
+      message.error(
+        error instanceof Error ? error.message : "Не удалось создать пост",
+      );
     },
   });
 
   const onSubmit = (values: FormValues) => {
-    const files = fileList.flatMap((file) => (file.originFileObj ? [file.originFileObj as File] : []));
+    const files = fileList.flatMap((file) =>
+      file.originFileObj ? [file.originFileObj as File] : [],
+    );
 
     createPostMutation.mutate({
       text: values.text,
@@ -79,7 +83,11 @@ export function CreatePostModal({ open, onClose }: CreatePostModalProps) {
               validateStatus={fieldState.error ? "error" : ""}
               help={fieldState.error?.message}
             >
-              <Input.TextArea {...field} rows={4} placeholder="Что у вас нового?" />
+              <Input.TextArea
+                {...field}
+                rows={4}
+                placeholder="Что у вас нового?"
+              />
             </Form.Item>
           )}
         />
@@ -93,7 +101,9 @@ export function CreatePostModal({ open, onClose }: CreatePostModalProps) {
           onChange={(info) => {
             const normalized = info.fileList.slice(0, MAX_POST_IMAGES);
             if (info.fileList.length > MAX_POST_IMAGES) {
-              message.warning(`Можно добавить не более ${MAX_POST_IMAGES} фото`);
+              message.warning(
+                `Можно добавить не более ${MAX_POST_IMAGES} фото`,
+              );
             }
             setFileList(normalized);
           }}
@@ -106,7 +116,9 @@ export function CreatePostModal({ open, onClose }: CreatePostModalProps) {
             <InboxOutlined />
           </p>
           <p className="ant-upload-text">Перетащите фото сюда</p>
-          <p className="ant-upload-hint">или нажмите для выбора файлов (до 6)</p>
+          <p className="ant-upload-hint">
+            или нажмите для выбора файлов (до 6)
+          </p>
         </Upload.Dragger>
       </Form>
     </Modal>

@@ -44,7 +44,9 @@ function decodeBase64Url(value: string): string {
   }
 }
 
-export function getUserFromAccessToken(accessToken: string | null): AccessTokenPayload | null {
+export function getUserFromAccessToken(
+  accessToken: string | null,
+): AccessTokenPayload | null {
   if (!accessToken) {
     return null;
   }
@@ -55,12 +57,15 @@ export function getUserFromAccessToken(accessToken: string | null): AccessTokenP
       return null;
     }
 
-    const payload = JSON.parse(decodeBase64Url(parts[1])) as RawAccessTokenPayload;
+    const payload = JSON.parse(
+      decodeBase64Url(parts[1]),
+    ) as RawAccessTokenPayload;
     if (!payload?.sub) {
       return null;
     }
 
-    const normalizedSub = typeof payload.sub === "string" ? Number(payload.sub) : payload.sub;
+    const normalizedSub =
+      typeof payload.sub === "string" ? Number(payload.sub) : payload.sub;
     if (!Number.isFinite(normalizedSub)) {
       return null;
     }

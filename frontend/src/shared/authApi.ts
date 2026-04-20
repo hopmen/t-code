@@ -38,7 +38,10 @@ function getErrorMessage(body: ApiErrorBody | null, fallback: string): string {
   return fallback;
 }
 
-async function postJson<TResponse, TPayload>(path: string, payload: TPayload): Promise<TResponse> {
+async function postJson<TResponse, TPayload>(
+  path: string,
+  payload: TPayload,
+): Promise<TResponse> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method: "POST",
     headers: {
@@ -59,7 +62,9 @@ async function postJson<TResponse, TPayload>(path: string, payload: TPayload): P
 
   if (!response.ok) {
     const message = getErrorMessage(
-      responseBody && typeof responseBody === "object" ? (responseBody as ApiErrorBody) : null,
+      responseBody && typeof responseBody === "object"
+        ? (responseBody as ApiErrorBody)
+        : null,
       "Ошибка запроса",
     );
     throw new Error(message);
@@ -72,10 +77,16 @@ async function postJson<TResponse, TPayload>(path: string, payload: TPayload): P
   return responseBody as TResponse;
 }
 
-export async function loginByEmail({ email }: LoginByEmailPayload): Promise<AuthTokens> {
+export async function loginByEmail({
+  email,
+}: LoginByEmailPayload): Promise<AuthTokens> {
   return postJson<AuthTokens, LoginByEmailPayload>("/auth/login", { email });
 }
 
-export async function refreshTokens({ refreshToken }: RefreshPayload): Promise<AuthTokens> {
-  return postJson<AuthTokens, RefreshPayload>("/auth/refresh", { refreshToken });
+export async function refreshTokens({
+  refreshToken,
+}: RefreshPayload): Promise<AuthTokens> {
+  return postJson<AuthTokens, RefreshPayload>("/auth/refresh", {
+    refreshToken,
+  });
 }
